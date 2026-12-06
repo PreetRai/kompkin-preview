@@ -39,6 +39,37 @@
   var thoughts = document.querySelector('[data-rotate]');
   if (thoughts) rotate([].slice.call(thoughts.children), [], 7000);
 
+  // Scroll reveals for groups of images, cards and blocks (skipped for reduced motion)
+  if (!reduce && 'IntersectionObserver' in window) {
+    var groups = '.split > *, .cards > *, .gallery > *, .quotes > *, .timeline > li, .videos > *, .faq > details, .section-head, .standout, .standout-mr, .logos-wrap, .with-aside > *, .thoughts';
+    var els = [].slice.call(document.querySelectorAll(groups)).filter(function (el) { return !el.closest('.hero'); });
+    document.documentElement.classList.add('motion');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(function (el) {
+      var siblings = el.parentElement ? [].indexOf.call(el.parentElement.children, el) : 0;
+      el.style.setProperty('--i', Math.min(siblings, 6));
+      el.classList.add('rv');
+      io.observe(el);
+    });
+  }
+
+  // Client logos: duplicate the row once so it can scroll in a seamless loop
+  var logos = document.querySelector('.logos-wrap .logos');
+  if (logos && !reduce) {
+    [].slice.call(logos.children).forEach(function (li) {
+      var c = li.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      logos.appendChild(c);
+    });
+    logos.classList.add('marquee');
+  }
+
   // Lightbox for gallery images
   var box = document.querySelector('.lightbox');
   if (box && box.showModal) {

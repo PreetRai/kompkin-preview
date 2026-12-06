@@ -122,7 +122,7 @@ p { margin: 0 0 1em; }
 .hero-text { position: absolute; inset: auto 0 0 0; padding: 90px 0 64px; background: linear-gradient(transparent, rgba(0, 0, 0, .75) 55%); }
 .hero-text h1 { color: #fff; max-width: 760px; margin-bottom: .3em; font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
 .hero-text p { max-width: 640px; font-size: 1.1rem; }
-.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; animation: rise 1s var(--ease) both; }
 .slide-dots { position: absolute; bottom: 22px; right: max(20px, calc((100% - var(--wrap)) / 2 + 20px)); display: flex; gap: 8px; z-index: 2; }
 .slide-dots button { width: 12px; height: 12px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: transparent; cursor: pointer; }
 .slide-dots button[aria-current="true"] { background: #fff; }
@@ -325,6 +325,93 @@ address { font-style: normal; }
   .downloads li { flex-direction: column; align-items: flex-start; gap: 8px; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+/* ---------- Motion ----------
+   One signature moment (the hero plays like a projector lesson), soft page changes,
+   gentle reveals for groups of images and cards, and motion that answers clicks and hovers.
+   All of it is switched off for prefers-reduced-motion. */
+:root { --ease: cubic-bezier(.16, 1, .3, 1); --ease-soft: cubic-bezier(.4, 0, .2, 1); --slide-ms: 5000ms; }
+html { scroll-behavior: smooth; }
+
+/* Page changes crossfade; the header stays in place */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root) { animation: .35s var(--ease-soft) both vt-out; }
+::view-transition-new(root) { animation: .55s var(--ease) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Hero: slow push-in on each slide, long crossfade, caption follows */
+.slide { transition: opacity 1.4s var(--ease-soft); }
+.slide img { transform: scale(1); transition: transform 0s 1.5s; }
+.slide.is-active img { transform: scale(1.08); transition: transform 7.5s linear; }
+.slide figcaption { opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease-soft), transform .6s var(--ease-soft); }
+.slide.is-active figcaption { opacity: .92; transform: none; transition: opacity .9s var(--ease) .7s, transform .9s var(--ease) .7s; }
+.hero-text h1, .hero-text p { animation: rise 1s var(--ease) both; }
+.hero-text h1 { animation-delay: .15s; }
+.hero-text p { animation-delay: .4s; }
+.hero-text .hero-cta { animation-delay: .6s; }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+
+/* Slide dots: the current one stretches and fills until the next slide */
+.slide-dots { align-items: center; }
+.slide-dots button { position: relative; overflow: hidden; transition: width .5s var(--ease), border-radius .5s var(--ease), background .3s; }
+.slide-dots button[aria-current="true"] { width: 34px; border-radius: 8px; background: rgba(255, 255, 255, .35); }
+.slide-dots button[aria-current="true"]::after { content: ""; position: absolute; inset: 0; background: #fff; transform-origin: left; animation: fill var(--slide-ms) linear both; }
+@keyframes fill { from { transform: scaleX(0); } }
+
+/* Quotes carousel fades between thoughts */
+.thought.is-active { animation: fade-in 1s var(--ease) both; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Scroll reveals (only when JS has marked the page ready) */
+.motion .rv { opacity: 0; transform: translateY(22px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+.motion .rv.in { opacity: 1; transform: none; }
+
+/* Buttons and links answer the pointer */
+.btn { transition: background .3s var(--ease-soft), transform .35s var(--ease), box-shadow .35s var(--ease); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px rgba(150, 58, 7, .55); }
+.btn:active { transform: translateY(0); box-shadow: none; transition-duration: .1s; }
+.more { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; padding-bottom: 2px; transition: background-size .45s var(--ease); }
+.more:hover { background-size: 35% 1.5px; }
+.gallery img { transition: transform .9s var(--ease); }
+.card img { display: block; transition: transform .7s var(--ease), box-shadow .7s var(--ease); }
+a.card:hover img { transform: translateY(-5px); box-shadow: 0 16px 28px -18px rgba(0, 0, 0, .45); }
+.gallery a:hover img { transform: scale(1.04); }
+
+/* Menus ease open */
+.sub { transition: opacity .3s var(--ease-soft), transform .4s var(--ease), visibility .3s; transform: translateY(10px); }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+
+/* FAQ answers slide open where the browser supports it */
+.faq details { interpolate-size: allow-keywords; transition: border-color .3s, box-shadow .3s; }
+.faq details[open] { border-color: #f0c9ad; box-shadow: 0 6px 20px -14px rgba(0, 0, 0, .35); }
+.faq details::details-content { height: 0; overflow: clip; transition: height .45s var(--ease), content-visibility .45s allow-discrete; }
+.faq details[open]::details-content { height: auto; }
+.faq summary::after { transition: transform .4s var(--ease); }
+.faq details[open] summary::after { content: "+"; transform: rotate(45deg); }
+
+/* Lightbox zooms in */
+.lightbox[open] img { animation: zoom-in .5s var(--ease) both; }
+.lightbox[open]::backdrop { animation: fade .35s var(--ease-soft) both; }
+@keyframes zoom-in { from { opacity: 0; transform: scale(.94); } }
+@keyframes fade { from { opacity: 0; } }
+
+/* Client logos drift past */
+.logos-wrap { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.logos.marquee { display: flex; width: max-content; gap: 14px; animation: marquee 70s linear infinite; }
+.logos.marquee li { flex: 0 0 110px; }
+.logos-wrap:hover .logos.marquee, .logos-wrap:focus-within .logos.marquee { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(calc(-50% - 7px)); } }
+
+@media (max-width: 900px) {
+  .site-nav.open { animation: drop .4s var(--ease) both; }
+  .has-sub.open > .sub { animation: drop .35s var(--ease) both; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .slide.is-active img { transform: none; }
+  .motion .rv { opacity: 1; transform: none; }
+  .slide-dots button[aria-current="true"] { background: #fff; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
