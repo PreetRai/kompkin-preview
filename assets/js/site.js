@@ -19,13 +19,14 @@
     });
   });
 
-  // Hero headline: wrap each word so it can rise in on its own
-  var h1 = document.querySelector('.hero-text h1');
+  // Page headlines (home hero and inner banners): wrap each word so it can rise in on its own
+  var h1 = document.querySelector('.hero-text h1, .banner h1');
   if (h1 && !reduce) {
     var words = h1.textContent.trim().split(/\s+/);
+    var esc = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
     h1.setAttribute('aria-label', h1.textContent.trim());
     h1.innerHTML = words.map(function (w, n) {
-      return '<span class="w" aria-hidden="true"><span style="--w:' + n + '">' + w.replace(/[&<>]/g, '') + '</span></span>';
+      return '<span class="w" aria-hidden="true"><span style="--w:' + n + '">' + w.replace(/[&<>]/g, function (c) { return esc[c]; }) + '</span></span>';
     }).join(' ');
   }
 
