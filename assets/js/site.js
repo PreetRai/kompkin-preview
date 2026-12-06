@@ -19,6 +19,16 @@
     });
   });
 
+  // Hero headline: wrap each word so it can rise in on its own
+  var h1 = document.querySelector('.hero-text h1');
+  if (h1 && !reduce) {
+    var words = h1.textContent.trim().split(/\s+/);
+    h1.setAttribute('aria-label', h1.textContent.trim());
+    h1.innerHTML = words.map(function (w, n) {
+      return '<span class="w" aria-hidden="true"><span style="--w:' + n + '">' + w.replace(/[&<>]/g, '') + '</span></span>';
+    }).join(' ');
+  }
+
   // Rotator used by the hero slider and the quotes
   function rotate(items, dots, ms) {
     if (items.length < 2) return;
